@@ -1,71 +1,74 @@
-from django.shortcuts import get_object_or_404, redirect, render
+from django.http import HttpResponseRedirect
+from django.urls import reverse_lazy
 from django.views.decorators.http import require_POST
+from django.views.generic import CreateView, DeleteView, ListView, UpdateView
+
 from .forms import TagForm, TaskForm
 from .models import Tag, Task
 
 
-def task_list(request):
-    tasks = Task.objects.prefetch_related("tags")
-    return render(request, "tasks/task_list.html", {
-        "tasks": tasks,
-        "open_tasks": tasks.filter(is_done=False),
-        "done_tasks": tasks.filter(is_done=True),
-    })
+class TaskListView(ListView):
+    model = Task
+    template_name = "tasks/task_list.html"
+    context_object_name = "tasks"
+    queryset = Task.objects.prefetch_related("tags")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["open_tasks"] = context["tasks"].filter(is_done=False)
+        context["done_tasks"] = context["tasks"].filter(is_done=True)
+        return context
 
 
-def task_create(request):
-    form = TaskForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        return redirect("home")
-    return render(request, "tasks/task_form.html", {"form": form, "title": "Add task"})
+class TaskCreateView(CreateView):
+    form_class = TaskForm
+    template_name = "tasks/task_form.html"
+    success_url = reverse_lazy("home")
+    extra_context = {"title": "Add task"}
 
 
-def task_update(request, pk):
-    task = get_object_or_404(Task, pk=pk)
-    form = TaskForm(request.POST or None, instance=task)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        return redirect("home")
-    return render(request, "tasks/task_form.html", {"form": form, "title": "Update task"})
+class TaskUpdateView(UpdateView):
+    model = Task
+    form_class = TaskForm
+    template_name = "tasks/task_form.html"
+    success_url = reverse_lazy("home")
+    extra_context = {"title": "Update task"}
 
 
-@require_POST
-def task_delete(request, pk):
-    get_object_or_404(Task, pk=pk).delete()
-    return redirect("home")
+class TaskDeleteView(DeleteView):
+    model = Task
+    success_url = reverse_lazy("home")
+
+
+class TagListView(ListView):
+    model = Tag
+    template_name = "tasks/tag_list.html"
+    context_object_name = "tags"
+
+
+class TagCreateView(CreateView):
+    form_class = TagForm
+    template_name = "tasks/tag_form.html"
+    success_url = reverse_lazy("tag-list")
+    extra_context = {"title": "Add tag"}
+
+
+class TagUpdateView(UpdateView):
+    model = Tag
+    form_class = TagForm
+    template_name = "tasks/tag_form.html"
+    success_url = reverse_lazy("tag-list")
+    extra_context = {"title": "Update tag"}
+
+
+class TagDeleteView(DeleteView):
+    model = Tag
+    success_url = reverse_lazy("tag-list")
 
 
 @require_POST
 def task_toggle(request, pk):
-    task = get_object_or_404(Task, pk=pk)
+    task = Task.objects.get(pk=pk)
     task.is_done = not task.is_done
     task.save(update_fields=["is_done"])
-    return redirect("home")
-
-
-def tag_list(request):
-    return render(request, "tasks/tag_list.html", {"tags": Tag.objects.all()})
-
-
-def tag_create(request):
-    form = TagForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        return redirect("tag-list")
-    return render(request, "tasks/tag_form.html", {"form": form, "title": "Add tag"})
-
-
-def tag_update(request, pk):
-    tag = get_object_or_404(Tag, pk=pk)
-    form = TagForm(request.POST or None, instance=tag)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        return redirect("tag-list")
-    return render(request, "tasks/tag_form.html", {"form": form, "title": "Update tag"})
-
-
-@require_POST
-def tag_delete(request, pk):
-    get_object_or_404(Tag, pk=pk).delete()
-    return redirect("tag-list")
+    return HttpResponseRedirect(reverse_lazy("home"))
