@@ -1,4 +1,5 @@
 from django.http import HttpResponseRedirect
+from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
@@ -68,7 +69,7 @@ class TagDeleteView(DeleteView):
 
 @require_POST
 def task_toggle(request, pk):
-    task = Task.objects.get(pk=pk)
+    task = get_object_or_404(Task, pk=pk)
     task.is_done = not task.is_done
     task.save(update_fields=["is_done"])
     return HttpResponseRedirect(reverse_lazy("home"))
