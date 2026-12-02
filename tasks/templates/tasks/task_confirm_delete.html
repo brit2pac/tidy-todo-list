@@ -1,0 +1,3 @@
+{% extends 'tasks/base.html' %}
+{% block title %}Delete task{% endblock %}
+{% block content %}<header class="page-header"><div><div class="eyebrow">MY TASKS</div><h1>Delete task</h1><p class="subtitle">This will remove the task from your list.</p></div></header><section class="form-card"><p><strong>{{ object.content }}</strong></p><form method="post">{% csrf_token %}<div class="form-actions"><a href="{% url 'home' %}" class="button secondary">Cancel</a><button class="button primary" type="submit">Delete task</button></div></form></section>{% endblock %}

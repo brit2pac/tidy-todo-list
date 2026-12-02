@@ -16,7 +16,9 @@ class TaskForm(forms.ModelForm):
             "tags": "Tags (optional)",
         }
         widgets = {
-            "content": forms.Textarea(attrs={"rows": 4, "placeholder": "What needs to get done?"}),
+            "content": forms.Textarea(
+                attrs={"rows": 4, "placeholder": "What needs to get done?"}
+            ),
             "deadline": DateTimeLocalInput(format="%Y-%m-%dT%H:%M"),
             "tags": forms.CheckboxSelectMultiple(),
         }

@@ -8,6 +8,8 @@ A small Django todo list with tags, deadlines, and completion tracking.
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env
+# Edit .env and set SECRET_KEY to a long random value.
 python manage.py migrate
 python manage.py loaddata tasks/fixtures/demo.json  # optional sample data
 python manage.py runserver 127.0.0.1:8000
